@@ -1,0 +1,51 @@
+{
+  "delimiter": ",",
+  "decimal": ".",
+  "encoding": "UTF-8",
+  "title_row": 0,
+  "metadata_start": 1,
+  "metadata_end": 32,
+  "metadata_del": ",",
+  "column_names": 33,
+  "units": 34,
+  "measurement": 35,
+  "kanaele": {
+    "Date&Time": [
+      "CH1",
+      "CH2",
+      "CH3",
+      "CH4",
+      "CH5",
+      "CH6",
+      "CH7",
+      "CH8",
+      "CH9",
+      "CH10",
+      "CH11",
+      "CH12",
+      "CH13",
+      "CH14"
+    ]
+  },
+  "plot_gruppen": {
+    "Date&Time": {
+      "zeitspalte": "Date&Time",
+      "kanaele": [
+        "CH1",
+        "CH2",
+        "CH3",
+        "CH4",
+        "CH5",
+        "CH6",
+        "CH7",
+        "CH8",
+        "CH9",
+        "CH10",
+        "CH11",
+        "CH12",
+        "CH13",
+        "CH14"
+      ]
+    }
+  }
+}

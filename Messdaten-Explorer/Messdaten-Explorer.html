@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Privater Messdaten-Explorer für Prüfstands- und Labordaten">
+  <title>Messdaten-Explorer</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #0c1019;
+  --panel: #141a27;
+  --panel-deep: #101622;
+  --border: #253043;
+  --border-weak: #202a3a;
+  --text: #edf0f8;
+  --muted: #a4afc3;
+  --dim: #8d9bb2;
+  --purple: #b9a9fa;
+  --mint: #65e6c2;
+  --amber: #f5bd78;
+  --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 300px; background: radial-gradient(ellipse at 47% -140px, #18213b 0%, transparent 59%) var(--bg); color: var(--text); font: 14px/1.5 var(--sans); }
+button, input, select { font: inherit; color: inherit; }
+button, summary, select { cursor: pointer; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+:where(button, summary, select, input, a, canvas):focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+svg { display: inline-block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: middle; }
+.symbols { position: absolute; width: 0; height: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.wrap { max-width: 1512px; padding-inline: 42px; margin-inline: auto; }
+.topbar { background: #101520ed; border-bottom: 1px solid var(--border-weak); }
+.header-inner, .header-actions, .brand { display: flex; align-items: center; }
+.header-inner { min-height: 67px; gap: 19px; }
+.brand { gap: 11px; font-size: 16px; font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
+.brand-icon { display: grid; place-items: center; width: 36px; height: 36px; color: #e1d9ff; background: linear-gradient(145deg,#51419c,#302658); border: 1px solid #6b58ab; border-radius: 10px; box-shadow: 0 2px 12px #594a8c44, inset 0 1px #fff2; }
+.brand-icon svg { width: 23px; height: 23px; stroke-width: 1.9; }
+.header-context { border-left: 1px solid #2d364c; padding-left: 18px; color: var(--dim); font-size: 12px; }
+.header-actions { gap: 14px; margin-left: auto; }
+.privacy { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid #294840; background: #16312b; color: #8de3c9; border-radius: 6px; font-size: 11px; font-weight: 640; }
+.privacy svg { width: 13px; height: 13px; }
+.button { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 12px; background: #1b2334; color: #dce3f1; border: 1px solid #2c3850; border-radius: 8px; font-size: 12px; font-weight: 650; white-space: nowrap; transition: background .15s, border-color .15s; text-decoration: none; }
+.button:hover { background: #252f45; border-color: #455372; }
+.button svg { width: 15px; height: 15px; }
+.button.primary { background: #c0adff; border-color: #c6b5fb; color: #151023; padding-inline: 14px; box-shadow: 0 2px 10px #8b6fda30; }
+.button.primary:hover { background: #d1c2ff; }
+.button.compact { min-height: 33px; padding: 5px 9px; }
+button:disabled { opacity: .5; cursor: default; }
+.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 31px 0 22px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(29px, 4vw, 42px); line-height: 1.15; letter-spacing: -.055em; font-weight: 750; }
+.intro p { margin-top: 7px; color: var(--muted); font-size: 14px; }
+.examples { position: relative; flex: none; z-index: 3; }
+.examples summary { list-style: none; }
+.examples summary::-webkit-details-marker { display: none; }
+.examples .chevron { width: 13px; margin-left: 4px; color: var(--dim); }
+.examples[open] .chevron { transform: rotate(180deg); }
+.example-menu { position: absolute; right: 0; top: calc(100% + 7px); width: 285px; padding: 5px; background: #1a2233; border: 1px solid #36415a; border-radius: 10px; box-shadow: 0 12px 34px #040711aa; }
+.example-entry { display: flex; gap: 11px; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 9px; border-radius: 6px; }
+.example-entry:hover { background: #27334a; }
+.example-entry strong, .example-entry small { display: block; }
+.example-entry small { color: var(--muted); margin-top: 1px; }
+.source-bar { min-height: 68px; display: flex; align-items: center; gap: 13px; padding: 10px 14px; background: linear-gradient(105deg, #191e31, #151b2a 68%); border: 1px solid #303b54; border-radius: 11px; position: relative; }
+.file-icon { display: grid; place-items: center; flex: 0 0 39px; height: 39px; color: #baabff; background: #292644; border: 1px solid #39335b; border-radius: 8px; }
+.file-icon svg { width: 19px; height: 19px; }
+.source-file { min-width: 0; }
+.file-line { display: flex; gap: 8px; align-items: center; }
+.file-line select { min-width: 0; width: auto; max-width: 100%; padding: 0 2px 0 0; border: 0; color: #e8eaf7; font-family: var(--mono); font-size: 13px; font-weight: 600; background: transparent; text-overflow: ellipsis; }
+.file-line select option { background-color: #252c3e; }
+.file-tag { display: inline-block; flex: none; padding: 1px 6px; border: 1px solid #4a3e72; color: #cfc0ff; border-radius: 4px; background: #2b2644; font: 600 10px/1.5 var(--mono); letter-spacing: .035em; }
+.source-caption { color: var(--dim); font-size: 11px; margin-top: 4px; }
+.source-status { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; color: var(--mint); font-size: 11px; font-weight: 640; }
+.source-status svg { width: 15px; height: 15px; }
+.source-status.problem { color: var(--amber); }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 13px 0 20px; }
+.metric { display: flex; min-height: 77px; align-items: center; gap: 11px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+.metric-icon { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #3f365e; border-radius: 8px; background: #292440; color: var(--purple); flex-shrink: 0; }
+.metric-icon svg { width: 17px; height: 17px; }
+.metric-icon.turquoise { border-color: #28514c; background: #183732; color: var(--mint); }
+.metric-icon.blue { border-color: #304761; background: #1c2c43; color: #8cbbfb; }
+.metric-icon.amber { border-color: #514038; background: #342a2a; color: var(--amber); }
+.metric-label { color: var(--muted); font-size: 11px; }
+.metric strong { font: 600 23px/1.22 var(--mono); color: #eff1f8; }
+.workspace { display: grid; grid-template-columns: minmax(240px, 284px) minmax(0, 1fr); gap: 17px; align-items: start; }
+.inspector { display: grid; gap: 12px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 11px; min-width: 0; }
+.inspection { padding: 15px; }
+.inspection h2 { display: flex; gap: 8px; align-items: center; margin-bottom: 11px; font-size: 13px; font-weight: 680; }
+.inspection h2 svg { width: 16px; height: 16px; color: #b9a8f6; }
+.inspection dl { margin: 0; }
+.key-row { display: grid; grid-template-columns: minmax(80px, .9fr) minmax(0, 1fr); gap: 8px; padding-block: 7px; line-height: 1.45; border-bottom: 1px solid var(--border-weak); }
+.key-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.key-row dt { color: var(--dim); font-size: 11px; overflow-wrap: anywhere; }
+.key-row dd { margin: 0; color: #dce3ee; text-align: right; font-size: 11.5px; overflow-wrap: anywhere; }
+.structure-values dd { font-family: var(--mono); }
+.structure-edit { width: 100%; margin-top: 13px; }
+.quality { margin: 0; padding-left: 13px; color: var(--muted); font-size: 11px; }
+.quality li { padding: 2px 0; overflow-wrap: anywhere; }
+.quality li::marker { color: var(--amber); }
+.main-content { min-width: 0; }
+.tabs { display: flex; column-gap: 3px; background: #111724; border: 1px solid var(--border); border-radius: 9px; padding: 3px; min-height: 44px; overflow-x: auto; }
+.tab { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 5px 13px; border: 1px solid transparent; border-radius: 6px; min-height: 34px; white-space: nowrap; color: var(--muted); background: none; font-weight: 620; font-size: 12px; }
+.tab svg { width: 15px; height: 15px; }
+.tab:hover { color: var(--text); background: #1b2031; }
+.tab.active { color: #d4c7ff; background: #2b2543; border-color: #443768; }
+.view-heading { display: flex; align-items: center; justify-content: space-between; gap: 11px; min-height: 64px; padding: 10px 0; }
+.view-heading h2 { font-size: 18px; font-weight: 690; letter-spacing: -.025em; line-height: 1.25; }
+.view-heading p { margin-top: 4px; color: var(--dim); font-size: 11px; }
+.plot-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.chart { min-width: 0; padding: 13px 14px 8px; overflow: hidden; background: linear-gradient(180deg, #151d2b, #121a27 72%); }
+.chart.feature { grid-column: 1 / -1; padding-inline: 17px; }
+.chart-header { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 2px; }
+.chart-header h3 { color: #edf0fa; font-size: 14px; letter-spacing: -.015em; font-weight: 680; overflow-wrap: anywhere; }
+.chart-header p { font-size: 10px; color: var(--dim); margin-top: 2px; overflow-wrap: anywhere; }
+.chart-badge { border-radius: 5px; border: 1px solid #344058; background: #1d293d; color: #afc2dd; font: 11px/1.45 var(--mono); padding: 2px 6px; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 3px 11px; min-height: 24px; margin-top: 6px; }
+.legend button { border: 0; background: none; display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 2px; font-size: 11px; color: var(--muted); text-align: left; }
+.legend button:hover { color: var(--text); }
+.legend button[aria-pressed="false"] { opacity: .56; text-decoration: line-through; }
+.swatch { display: inline-block; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--series, #b9a9fa); }
+.chart-surface { position: relative; height: 207px; }
+.feature .chart-surface { height: 250px; }
+.chart-surface canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; }
+.chart-surface canvas:focus-visible { outline-offset: -2px; border-radius: 6px; }
+.plot-cursor, .plot-selection, .plot-tooltip { position: absolute; z-index: 1; pointer-events: none; }
+.plot-cursor { width: 1px; background: #adbad17d; }
+.plot-selection { background: #bbabf735; border: 1px solid #bbabf794; border-radius: 2px; }
+.plot-tooltip { min-width: 90px; width: max-content; max-width: min(230px,95%); padding: 6px 8px; border-radius: 7px; border: 1px solid #3f4b67; background: #171e2ff5; color: #e6edf8; font-size: 10px; box-shadow: 0 5px 15px #0005; }
+.plot-tooltip strong, .plot-tooltip span { display: block; overflow-wrap: anywhere; }
+.tooltip-row { margin-top: 3px; }
+.chart-hint { color: var(--dim); font-size: 11px; margin-top: 9px; display: flex; gap: 5px; align-items: center; }
+.chart-hint svg, footer svg { width: 12px; height: 12px; }
+.notice { border: 1px solid #554734; background: #2a251d; color: #f1c889; font-size: 12px; border-radius: 8px; padding: 9px 12px; margin-top: 8px; overflow-wrap: anywhere; }
+.notice.error { border-color: #714352; background: #321d2b; color: #ffc2ce; }
+.quiet { color: var(--dim); font-size: 11px; }
+.empty-state { padding: 22px; color: var(--muted); }
+.segmented { display: inline-flex; border: 1px solid #303b53; background: #111724; padding: 2px; border-radius: 7px; }
+.segmented button { background: none; border: 1px solid transparent; border-radius: 5px; min-height: 28px; padding: 3px 8px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.segmented button[aria-pressed="true"] { background: #2b2543; border-color: #443768; color: #d4c7ff; }
+.scroll-table { overflow: auto; max-width: 100%; border-radius: 10px; }
+table { border-collapse: collapse; min-width: 100%; font-size: 12px; text-align: left; }
+th { background: #192234; color: #bac7de; font-weight: 650; }
+td, th { padding: 9px 12px; border-bottom: 1px solid var(--border-weak); white-space: nowrap; }
+td small, th small { display: block; color: var(--dim); font-weight: 450; }
+td.number, td.line, th.line { font-family: var(--mono); }
+td.line { color: var(--dim); }
+td.has-warning { color: var(--amber); }
+td.channel-name { font-weight: 650; }
+td .swatch { margin-right: 7px; }
+td select { max-width: 192px; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--border-weak); padding: 8px 12px; color: var(--muted); font-size: 11px; }
+.pagination-controls { display: flex; gap: 5px; }
+.icon-button { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; border: 1px solid #344156; background: #222c41; color: #d9e1f1; padding: 0; }
+.icon-button:hover:not(:disabled) { background: #303c57; }
+.raw-table { min-width: 0; padding: 7px 0; }
+.raw-row { display: grid; grid-template-columns: 45px minmax(74px, 100px) minmax(0, 1fr); padding: 5px 10px 5px 0; align-items: baseline; color: #d7e0f0; gap: 5px; font: 11px/1.5 var(--mono); }
+.raw-row:hover { background: #1e293d; }
+.raw-row strong { color: var(--purple); font-size: 10px; font-weight: 600; }
+.raw-row code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 5; }
+.raw-line { color: var(--dim); text-align: right; padding-right: 7px; }
+footer { display: flex; gap: 6px; align-items: center; color: var(--dim); padding: 20px 0; margin-top: 7px; border-top: 1px solid var(--border-weak); font-size: 11px; }
+dialog { width: min(450px, calc(100vw - 28px)); max-height: calc(100vh - 30px); color: var(--text); background: #171f30; border: 1px solid #384663; border-radius: 12px; padding: 18px; box-shadow: 0 18px 65px #0009; }
+dialog::backdrop { background: #070a12c7; }
+.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+.dialog-head h2 { font-size: 18px; }
+.dialog-head p { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.form-grid label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+.form-grid input, .form-grid select, td select { padding: 6px 8px; border: 1px solid #394963; border-radius: 6px; background: #101725; color: #e7ecf8; min-width: 0; font-size: 12px; }
+.form-grid input, .form-grid select { width: 100%; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+#drag-overlay { display: grid; place-items: center; position: fixed; inset: 0; z-index: 8; background: #0b0e19e5; pointer-events: none; }
+#drag-overlay div { display: grid; justify-items: center; gap: 10px; border: 1px dashed #bea8ff; padding: 36px; border-radius: 14px; background: #201b33; }
+#drag-overlay svg { width: 30px; height: 30px; color: var(--purple); }
+#drag-overlay strong { font-size: 18px; }
+#drag-overlay span { color: var(--muted); }
+@media (min-width: 1540px) { .wrap { padding-inline: 45px; } }
+@media (max-width: 980px) {
+  .wrap { padding-inline: 25px; }
+  .workspace { grid-template-columns: minmax(200px, 235px) minmax(0, 1fr); gap: 12px; }
+  .chart { padding-inline: 10px; }
+  .chart.feature { padding-inline: 12px; }
+}
+@media (max-width: 750px) {
+  .wrap { padding-inline: 17px; }
+  .workspace { display: flex; flex-direction: column; gap: 15px; }
+  .inspector { order: 2; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  .main-content { width: 100%; }
+  .intro { margin-top: 23px; }
+}
+@media (max-width: 460px) {
+  .wrap { padding-inline: 12px; }
+  .header-inner { min-height: 57px; gap: 7px; }
+  .header-context { display: none; }
+  .header-actions { gap: 5px; }
+  .brand { font-size: 13px; gap: 6px; }
+  .brand-icon { height: 29px; width: 29px; }
+  .brand-icon svg { height: 18px; width: 18px; }
+  .privacy { padding: 4px; gap: 3px; }
+  .header-actions .primary { padding-inline: 7px; }
+  .header-actions .primary svg { width: 12px; }
+  .intro { flex-direction: column; align-items: flex-start; gap: 9px; margin-bottom: 14px; }
+  .example-menu { right: auto; left: 0; max-width: calc(100vw - 24px); }
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .metric { min-height: 60px; padding: 7px 8px; }
+  .metric strong { font-size: 20px; }
+  .tab { padding-inline: 8px; }
+  .charts-grid, .inspector { grid-template-columns: 1fr; }
+  .feature .chart-surface { height: 222px; }
+  .source-status { max-width: 68px; line-height: 1.2; }
+  .source-bar { gap: 7px; padding-inline: 7px; }
+  .file-icon { flex-basis: 31px; width: 31px; height: 31px; }
+  .plot-actions { gap: 4px; }
+  .button.compact { padding-inline: 6px; font-size: 11px; }
+}
+
+</style>
+  </head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-4 4 4-4 4 4M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zm0 0v7h7M8 14h8m-8 3h8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M8 14h8"/></symbol>
+    <symbol id="i-rows" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M7 4v2m0 5v2m0 5v2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-4 3 2 5-6"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m6-11v11M3 14h18"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8v.1"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 11-11a2 2 0 0 0-4-4l-11 11z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.3 4.5 3 18a1.5 1.5 0 0 0 1.4 2.2h15.2A1.5 1.5 0 0 0 21 18l-7.3-13.5a1.9 1.9 0 0 0-3.4 0ZM12 9v4m0 3v.1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="wrap header-inner">
+      <a class="brand" href="#title" aria-label="Messdatenlabor, Startseite">
+        <span class="brand-icon"><svg><use href="#i-wave"/></svg></span>
+        <span>Messdatenlabor</span>
+      </a>
+      <span class="header-context">KI-Kursprojekt</span>
+      <div class="header-actions">
+        <span class="privacy"><svg><use href="#i-lock"/></svg> Privat</span>
+        <button class="button primary" id="open-files" type="button"><svg><use href="#i-upload"/></svg> Dateien öffnen</button>
+        <input type="file" id="files" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" multiple hidden>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Messdaten-Explorer</h1>
+        <p>Prüfstandsdaten einlesen, prüfen und als Zeitreihen erkunden.</p>
+      </div>
+      <details class="examples" id="examples">
+        <summary class="button"><svg><use href="#i-flask"/></svg> Beispieldaten <svg class="chevron"><use href="#i-chevron"/></svg></summary>
+        <div class="example-menu" id="example-menu"></div>
+      </details>
+    </section>
+
+    <section class="source-bar" id="drop-zone" aria-label="Aktive Messdatei">
+      <div class="file-icon"><svg><use href="#i-file"/></svg></div>
+      <div class="source-file">
+        <div class="file-line">
+          <label class="sr-only" for="dataset">Aktive Datei</label>
+          <select id="dataset"></select>
+          <span class="file-tag" id="dataset-type"></span>
+        </div>
+        <div class="source-caption" id="source-caption"></div>
+      </div>
+      <div class="source-status" id="source-status" role="status"></div>
+    </section>
+    <div class="notice error" id="file-alert" role="alert" hidden></div>
+
+    <section class="metrics" aria-label="Kennzahlen">
+      <div class="metric"><span class="metric-icon purple"><svg><use href="#i-rows"/></svg></span><div><div class="metric-label">Messzeilen</div><strong id="count-rows">–</strong></div></div>
+      <div class="metric"><span class="metric-icon turquoise"><svg><use href="#i-wave"/></svg></span><div><div class="metric-label">Messkanäle</div><strong id="count-channels">–</strong></div></div>
+      <div class="metric"><span class="metric-icon blue"><svg><use href="#i-clock"/></svg></span><div><div class="metric-label">Zeitspalten</div><strong id="count-axes">–</strong></div></div>
+      <div class="metric"><span class="metric-icon amber"><svg><use href="#i-layers"/></svg></span><div><div class="metric-label">Plot-Gruppen</div><strong id="count-groups">–</strong></div></div>
+    </section>
+
+    <div class="workspace">
+      <aside class="inspector" aria-label="Dateianalyse">
+        <section class="panel inspection">
+          <h2><svg><use href="#i-info"/></svg> Versuchsmetadaten</h2>
+          <div id="metadata"></div>
+        </section>
+        <section class="panel inspection">
+          <h2><svg><use href="#i-code"/></svg> Importstruktur</h2>
+          <div id="structure"></div>
+          <button type="button" class="button structure-edit" id="edit-plan"><svg><use href="#i-edit"/></svg> Importplan bearbeiten</button>
+        </section>
+        <section class="panel inspection" id="quality-panel" hidden>
+          <h2><svg><use href="#i-warning"/></svg> Datenqualität</h2>
+          <ul class="quality" id="quality"></ul>
+        </section>
+      </aside>
+
+      <section class="main-content" aria-label="Messdaten untersuchen">
+        <div class="tabs" role="tablist" aria-label="Ansicht">
+          <button class="tab active" id="tab-plots" type="button" role="tab" aria-selected="true" aria-controls="view-plots"><svg><use href="#i-chart"/></svg> Diagramme</button>
+          <button class="tab" id="tab-preview" type="button" role="tab" aria-selected="false" aria-controls="view-preview" tabindex="-1"><svg><use href="#i-table"/></svg> Datenvorschau</button>
+          <button class="tab" id="tab-channels" type="button" role="tab" aria-selected="false" aria-controls="view-channels" tabindex="-1"><svg><use href="#i-sliders"/></svg> Kanäle</button>
+        </div>
+
+        <div id="view-plots" role="tabpanel" aria-labelledby="tab-plots">
+          <div class="view-heading">
+            <div><h2>Zeitreihen</h2><p id="plot-description"></p></div>
+            <div class="plot-actions">
+              <button class="button compact" id="reset-zoom" type="button" title="Zoom zurücksetzen"><svg><use href="#i-expand"/></svg> Gesamtansicht</button>
+              <button class="button compact" id="edit-groups" type="button"><svg><use href="#i-sliders"/></svg> Gruppierung</button>
+            </div>
+          </div>
+          <div id="charts"></div>
+          <p class="chart-hint" id="chart-hint"><svg><use href="#i-info"/></svg> Im Diagramm ziehen zum Zoomen. Mit der Maus oder den Pfeiltasten Messpunkte prüfen.</p>
+        </div>
+
+        <div id="view-preview" role="tabpanel" aria-labelledby="tab-preview" hidden>
+          <div class="view-heading">
+            <div><h2>Datenvorschau</h2><p>Dateianfang und eingelesene Messzeilen im Vergleich.</p></div>
+            <div class="segmented" aria-label="Datenansicht">
+              <button id="preview-table" type="button" aria-pressed="true">Messwerte</button>
+              <button id="preview-raw" type="button" aria-pressed="false">Rohdatei</button>
+            </div>
+          </div>
+          <div class="panel" id="preview-content"></div>
+        </div>
+
+        <div id="view-channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
+          <div class="view-heading">
+            <div><h2>Messkanäle</h2><p id="channel-description">Zeitspalten und Plot-Gruppen pro Kanal prüfen.</p></div>
+            <div class="segmented" aria-label="Plot-Gruppierung">
+              <button id="groups-auto" type="button" aria-pressed="true">Automatisch</button>
+              <button id="groups-manual" type="button" aria-pressed="false">Manuell</button>
+            </div>
+          </div>
+          <div class="panel" id="channel-content"></div>
+        </div>
+      </section>
+    </div>
+    <footer><svg><use href="#i-lock"/></svg> CSV- und TSV-Dateien werden lokal in diesem Browser verarbeitet.</footer>
+  </main>
+
+  <dialog id="plan-dialog" aria-labelledby="plan-title">
+    <form id="plan-form">
+      <div class="dialog-head">
+        <div><h2 id="plan-title">Importplan bearbeiten</h2><p>Zeilennummern beziehen sich auf die Originaldatei.</p></div>
+        <button class="icon-button" id="close-plan" type="button" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="form-grid">
+        <label>Trennzeichen<select id="plan-delimiter" name="delimiter"><option value=";">Semikolon (;)</option><option value="tab">Tabulator</option><option value=",">Komma (,)</option></select></label>
+        <label>Dezimalzeichen<select id="plan-decimal" name="decimal"><option value=".">Punkt (.)</option><option value=",">Komma (,)</option></select></label>
+        <label>Spaltennamen · Zeile<input id="plan-header" name="header" type="number" min="1" step="1" required></label>
+        <label>Einheiten · Zeile<input id="plan-unit" name="unit" type="number" min="1" step="1" placeholder="Keine"></label>
+        <label>Messwerte ab Zeile<input id="plan-start" name="start" type="number" min="2" step="1" required></label>
+      </div>
+      <div id="plan-error" class="notice error" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button class="button" type="button" id="reset-plan">Neu erkennen</button>
+        <button class="button primary" type="submit">Übernehmen</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="drag-overlay" hidden><div><svg><use href="#i-upload"/></svg><strong>Messdateien hier ablegen</strong><span>CSV und TSV</span></div></div>
+<script>
+(() => {
+const dataModule = (() => {
+const delimiters = [";", "\t", ","];
+const empty = /^(?:|[-–—]{1,2}|na|n\/a|nan|null|#n\/a)$/i;
+const near = (values, fraction) => values[Math.floor((values.length - 1) * fraction)];
+
+function readRecords(text, delimiter, limit = Infinity) {
+  const records = [];
+  let fields = [], field = "", quoted = false, line = 1, start = 1;
+  const endRecord = () => {
+    fields.push(field.trim());
+    if (fields.some(Boolean)) records.push({ line: start, fields });
+    fields = [];
+    field = "";
+    start = line + 1;
+  };
+  for (let i = 0; i < text.length && records.length < limit; i++) {
+    const char = text[i];
+    if (i === 0 && char === "\uFEFF") continue;
+    if (char === '"') {
+      if (quoted && text[i + 1] === '"') { field += '"'; i++; }
+      else if (quoted || !field.trim()) { quoted = !quoted; }
+      else field += char;
+    } else if (char === "\n" || char === "\r") {
+      if (char === "\r" && text[i + 1] === "\n") i++;
+      if (quoted) field += "\n";
+      else endRecord();
+      line++;
+    } else if (char === delimiter && !quoted) {
+      fields.push(field.trim());
+      field = "";
+    } else {
+      field += char;
+    }
+  }
+  if (records.length < limit && (field || fields.length)) endRecord();
+  return records;
+}
+
+function numberValue(raw, decimal) {
+  let s = (raw ?? "").trim().replace(/\u2212/g, "-");
+  if (empty.test(s)) return null;
+  s = s.replace(/(?<=\d)[\u00a0\u202f ](?=\d)/g, "");
+  if (decimal === ",") {
+    if (s.includes(".") && !/^[+-]?\d{1,3}(?:\.\d{3})+(?:,\d*)?(?:e[+-]?\d+)?$/i.test(s)) return null;
+    s = s.replaceAll(".", "").replace(",", ".");
+  } else if (s.includes(",")) {
+    if (!/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:e[+-]?\d+)?$/i.test(s)) return null;
+    s = s.replaceAll(",", "");
+  }
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s)) return null;
+  const value = Number(s);
+  return Number.isFinite(value) ? value : null;
+}
+
+function timestamp(raw) {
+  const s = (raw ?? "").trim();
+  const clock = /^(\d{1,2}):([0-5]\d):([0-5]\d)(?:[.,](\d{1,9}))?$/.exec(s);
+  if (clock && Number(clock[1]) < 24) {
+    return { kind: "clock", value: 3600 * Number(clock[1]) + 60 * Number(clock[2]) + Number(clock[3]) + Number("0." + (clock[4] || "0")) };
+  }
+  const german = /^(\d{1,2})\.(\d{1,2})\.(\d{4})[ T](\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d{1,9}))?$/.exec(s);
+  let iso = s;
+  if (german) {
+    const [, day, month, year, hour, minute, second, fraction] = german;
+    iso = year + "-" + month.padStart(2, "0") + "-" + day.padStart(2, "0") + "T"
+      + hour.padStart(2, "0") + ":" + minute + ":" + second + (fraction ? "." + fraction : "");
+  }
+  if (!/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(?::\d\d(?:[.,]\d+)?)?(?:Z|[+-]\d\d:?\d\d)?$/i.test(iso)) return null;
+  iso = iso.replace(" ", "T").replace(",", ".");
+  if (!/(?:Z|[+-]\d\d:?\d\d)$/i.test(iso)) iso += "Z";
+  const parsed = Date.parse(iso);
+  return Number.isFinite(parsed) ? { kind: "date", value: parsed / 1000 } : null;
+}
+
+const quantities = {
+  "°c": ["Temperatur", "°C"], "degc": ["Temperatur", "°C"], "celsius": ["Temperatur", "°C"],
+  "°f": ["Temperatur", "°F"], "degf": ["Temperatur", "°F"], k: ["Temperatur", "K"],
+  bar: ["Druck", "bar"], barg: ["Druck (relativ)", "bar(g)"], "bar(g)": ["Druck (relativ)", "bar(g)"],
+  bara: ["Druck (absolut)", "bar(a)"], "bar(a)": ["Druck (absolut)", "bar(a)"],
+  pa: ["Druck", "Pa"], kpa: ["Druck", "kPa"], mpa: ["Druck", "MPa"],
+  mbar: ["Druck", "mbar"], hpa: ["Druck", "hPa"], psi: ["Druck", "psi"],
+  "l/min": ["Volumenstrom", "L/min"], "l/s": ["Volumenstrom", "L/s"], "m³/h": ["Volumenstrom", "m³/h"],
+  "m3/h": ["Volumenstrom", "m³/h"], "kg/s": ["Massenstrom", "kg/s"], "g/s": ["Massenstrom", "g/s"],
+  "kg/h": ["Massenstrom", "kg/h"], "%": ["Anteil", "%"], v: ["Spannung", "V"], mv: ["Spannung", "mV"],
+  a: ["Stromstärke", "A"], ma: ["Stromstärke", "mA"], w: ["Leistung", "W"], kw: ["Leistung", "kW"],
+  rpm: ["Drehzahl", "rpm"], "1/min": ["Drehzahl", "1/min"], "m/s": ["Geschwindigkeit", "m/s"],
+  hz: ["Frequenz", "Hz"], mm: ["Länge", "mm"], cm: ["Länge", "cm"], m: ["Länge", "m"],
+  kg: ["Masse", "kg"], g: ["Masse", "g"], n: ["Kraft", "N"], l: ["Volumen", "L"],
+};
+const timeFactors = {
+  s: 1, sec: 1, sek: 1, seconds: 1, second: 1, sekunden: 1,
+  ms: 0.001, us: 0.000001, "µs": 0.000001, ns: 0.000000001,
+  min: 60, minutes: 60, h: 3600, hr: 3600, stunden: 3600,
+};
+const unitKey = value => value.replace(/[\[\]\s]/g, "").toLowerCase().replace("μ", "µ");
+const knownUnit = value => {
+  const key = unitKey(value);
+  return Boolean(Object.hasOwn(quantities, key) || Object.hasOwn(timeFactors, key) || /^(?:iso8601|hh:mm:ss|°|c|deg|1|a\.u\.)$/.test(key));
+};
+
+function labeledTime(name) {
+  return /^(?:t(?=$|[ _.\-0-9])|time(?=$|[ _.\-0-9])|ts(?=$|[ _.\-0-9]))/.test(name)
+    || /(?:^|[ _.\-])(?:zeit(?:stempel|achse)?|time(?:stamp)?|ts|elapsed|datetime|uhrzeit|seconds|sekunden)(?=$|[ _.\-0-9])/i.test(name)
+    || /^(?:t|time|zeit)(?:Pressure|Temp|Flow|Druck)/.test(name);
+}
+
+function dataShape(fields) {
+  const nonempty = fields.filter(value => !empty.test(value));
+  if (!nonempty.length) return 0;
+  const count = nonempty.filter(value => numberValue(value, ".") !== null || numberValue(value, ",") !== null || timestamp(value)).length;
+  return count ? count / nonempty.length : 0;
+}
+
+function looksLikeUnits(fields) {
+  const entries = fields.filter(value => !empty.test(value));
+  const known = entries.filter(knownUnit).length;
+  return known > 0 && known >= entries.length / 2 && entries.every(value => knownUnit(value) || /^[\[(].+[\])]$/.test(value) || /^[\p{L}µ°%][\p{L}\p{N}µ°%/^²³.·-]{0,11}$/u.test(value));
+}
+
+function guessHeader(records) {
+  let best = null;
+  const sample = records.slice(0, 360).map(record => ({ ...record, numeric: dataShape(record.fields) }));
+  for (let i = 0; i < sample.length; i++) {
+    const row = sample[i];
+    const width = row.fields.length;
+    if (width < 2 || row.numeric > 0.55 || looksLikeUnits(row.fields) || row.fields.filter(Boolean).length < 2) continue;
+    const possibleUnit = sample[i + 1];
+    const hasUnit = possibleUnit?.fields.length === width && looksLikeUnits(possibleUnit.fields);
+    const cursor = i + (hasUnit ? 2 : 1);
+    const first = sample[cursor];
+    if (!first || first.numeric < 0.45 || first.fields.length !== width) continue;
+    let run = 0;
+    for (const next of sample.slice(cursor, cursor + 16)) {
+      if (next.fields.length !== width || next.numeric < 0.45) break;
+      run++;
+    }
+    const namedTime = row.fields.some(value => labeledTime(value.split(/\s*[\[(]/)[0]));
+    const score = 4 * Math.log2(run + 1) + Math.min(width, 15) * 0.25 + (hasUnit ? 3 : 0)
+      + (namedTime ? 3 : 0) + (row.numeric === 0 ? 1 : 0) - i * 0.008;
+    if (!best || score > best.score) best = { score, header: row.line, unit: hasUnit ? possibleUnit.line : null, start: first.line };
+  }
+  return best;
+}
+
+function guessDecimal(rows) {
+  let commas = 0, dots = 0;
+  for (const { fields } of rows.slice(0, 200)) {
+    for (const value of fields) {
+      if (/^[+-]?(?:\d+,\d+|,\d+)(?:e[+-]?\d+)?$/i.test(value)) commas++;
+      if (/^[+-]?(?:\d+\.\d+|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) dots++;
+      if (/^\d{1,3}(?:\.\d{3})+,\d+$/.test(value)) commas += 2;
+      if (/^\d{1,3}(?:,\d{3})+\.\d+$/.test(value)) dots += 2;
+    }
+  }
+  return commas > dots ? "," : ".";
+}
+
+function parseMetadata(records, delimiter) {
+  return records.filter(record => record.fields.some(value => !empty.test(value))).map(({ fields, line }) => {
+    const head = fields[0].replace(/^(?:#|\/\/)\s*/, "").trim();
+    const pair = /^([^:=]+?)\s*[:=]\s*(.*)$/s.exec(head);
+    if (pair) return { line, key: pair[1].trim(), value: [pair[2], ...fields.slice(1)].filter(Boolean).join(delimiter === "\t" ? " " : delimiter + " ") };
+    if (fields.length === 2 && fields[1] && !Number.isFinite(Number(head))) return { line, key: head, value: fields[1] };
+    return { line, key: "Zeile " + line, value: [head, ...fields.slice(1)].join(delimiter).trim() };
+  }).filter(item => item.value);
+}
+
+function getColumn(raw, unit, index, rows) {
+  const bracket = /^(.*?)\s*\[([^\]]+)\]$/.exec(raw);
+  const parentheses = /^(.*?)\s+\((.+)\)$/.exec(raw);
+  const inline = bracket || (parentheses && knownUnit(parentheses[2]) ? parentheses : null);
+  const name = (inline ? inline[1] : raw).trim() || "Spalte " + (index + 1);
+  let symbol = unit && !empty.test(unit) ? unit.replace(/^\[(.*)\]$|^\((.*)\)$/g, "$1$2").trim() : (inline?.[2] ?? "").trim();
+  if (/^(?:c|deg c)$/i.test(symbol) && /temp|^T(?:_| |-|\d)/.test(name)) symbol = "°C";
+  const key = unitKey(symbol);
+  const unitInfo = Object.hasOwn(quantities, key) ? quantities[key] : null;
+  let quantity = unitInfo?.[0] || "Messwert";
+  if (!unitInfo) {
+    if (/temperatur|temp|^T(?:\b|[_ -]|\d)/.test(name) || /temperatur|temp/i.test(name)) quantity = "Temperatur";
+    else if (/druck|pressure|^p(?:\b|[_ -]|\d)/i.test(name)) quantity = "Druck";
+    else if (/durchfluss|flow/i.test(name)) quantity = "Durchfluss";
+  }
+  if (quantity === "Druck" && /\b(?:relativ|gauge|relative)\b/i.test(name)) quantity = "Druck (relativ)";
+  if (quantity === "Druck" && /\b(?:absolut|absolute)\b/i.test(name)) quantity = "Druck (absolut)";
+  const dated = rows.some(row => timestamp(row.fields[index]));
+  const time = Object.hasOwn(timeFactors, key) || labeledTime(name) || dated;
+  return { index, name, unit: unitInfo?.[1] || symbol, quantity, time, timeFactor: Object.hasOwn(timeFactors, key) ? timeFactors[key] : 1 };
+}
+
+function makeTime(column, rows, decimal) {
+  const times = rows.map(({ fields }) => timestamp(fields[column.index]));
+  const counts = { date: 0, clock: 0 };
+  for (const time of times) if (time) counts[time.kind]++;
+  const kind = counts.date > 0 && counts.date >= counts.clock ? "date" : counts.clock > 0 ? "clock" : "relative";
+  const values = rows.map(({ fields }, index) => {
+    if (kind !== "relative") return times[index]?.kind === kind ? times[index].value : null;
+    const rawValue = numberValue(fields[column.index], decimal);
+    return rawValue === null ? null : rawValue * column.timeFactor;
+  });
+  return { ...column, kind, values };
+}
+
+const mappingWords = /^(?:t|p|ts|zeit|time|timestamp|elapsed|datetime|clock|date|temperatur|temperature|temp|temps|druck|pressure|flow|durchfluss|messwert|sensor|axis)$/i;
+function tokens(name) {
+  return name.replace(/([a-zäöü])([A-ZÄÖÜ])/g, "$1 $2").normalize("NFKC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(value => value);
+}
+function automaticTime(channel, axes, rows, values) {
+  if (axes.length <= 1) return { time: axes[0], ambiguous: false };
+  const words = tokens(channel.name);
+  const aliases = channel.quantity === "Temperatur" ? ["temp", "temps", "temperatur", "temperature"] :
+    channel.quantity.startsWith("Druck") ? ["p", "druck", "pressure"] :
+    channel.quantity.includes("strom") || channel.quantity === "Durchfluss" ? ["flow", "durchfluss"] : [];
+  let measured = 0;
+  for (const value of values) if (value !== null) measured++;
+  const scores = axes.map(axis => {
+    const axisWords = tokens(axis.name);
+    const matching = axisWords.filter(word => !mappingWords.test(word) && words.includes(word)).length;
+    const semantic = axisWords.some(word => aliases.includes(word)) ? 4 : 0;
+    let overlap = 0, occupied = 0;
+    for (let i = 0; i < rows.length; i++) {
+      if (axis.values[i] !== null) {
+        occupied++;
+        if (values[i] !== null) overlap++;
+      }
+    }
+    const coverage = overlap / measured;
+    const rhythm = occupied ? overlap / occupied : 0;
+    const left = axis.index < channel.index ? 1 / Math.sqrt(channel.index - axis.index) : 0;
+    return { axis, matching, semantic, coverage, score: 6 * matching + semantic + coverage * 5 + rhythm * 2 + left * 1.5 };
+  }).sort((a, b) => b.score - a.score);
+  const [best, second] = scores;
+  if ((best.score - second.score < 0.7 && !best.matching && !best.semantic) || best.coverage < 0.25) {
+    const equivalent = second && best.axis.kind === second.axis.kind && best.axis.values.every((value, index) => value === second.axis.values[index]);
+    if (!equivalent) return { time: undefined, ambiguous: true };
+  }
+  return { time: best.axis, ambiguous: false };
+}
+
+function channelStats(points, kind) {
+  const y = [];
+  const deltas = [];
+  let duplicates = 0, backward = 0;
+  for (let i = 0; i < points.length; i++) {
+    y.push(points[i].y);
+    if (!i) continue;
+    const delta = points[i].x - points[i - 1].x;
+    if (delta > 0) deltas.push(delta);
+    else if (delta < 0) backward++;
+    else duplicates++;
+  }
+  y.sort((a, b) => a - b);
+  deltas.sort((a, b) => a - b);
+  const dt = kind === "index" || deltas.length < 2 ? null : near(deltas, 0.5);
+  const consistent = dt && deltas.filter(delta => Math.abs(delta - dt) < dt * 0.15).length / deltas.length >= 0.6;
+  let gaps = 0;
+  for (let i = 1; i < points.length; i++) {
+    const delta = points[i].x - points[i - 1].x;
+    const gap = consistent && delta > dt * 2.5;
+    points[i].break = gap || delta < 0;
+    if (gap) gaps++;
+  }
+  return { min: y[0], max: y.at(-1), dt, gaps, duplicates, backward, irregular: Boolean(dt && !consistent),
+    low: y.length ? near(y, 0.05) : 0, high: y.length ? near(y, 0.95) : 0 };
+}
+
+function parseMeasurement(text, options = {}, mapping = {}) {
+  const candidates = (options.delimiter ? [options.delimiter] : delimiters).map(delimiter => ({
+    delimiter, detected: guessHeader(readRecords(text, delimiter, 362)),
+  })).sort((a, b) => (b.detected?.score ?? -Infinity) - (a.detected?.score ?? -Infinity));
+  const { delimiter, detected } = candidates[0];
+  if (!detected && !options.header) throw new Error("Keine klare Tabelle erkannt. Stelle Trennzeichen und Kopfzeile im Importplan ein.");
+  const structure = { delimiter, header: options.header ?? detected.header,
+    unit: options.unit === undefined ? (detected?.unit ?? null) : options.unit,
+    start: options.start ?? detected?.start, decimal: options.decimal };
+  const records = readRecords(text, delimiter);
+  const header = records.find(record => record.line === structure.header);
+  const unit = structure.unit == null ? null : records.find(record => record.line === structure.unit);
+  if (!header || header.fields.length < 2) throw new Error("Die Kopfzeile muss mindestens zwei Spalten enthalten.");
+  if (!structure.start || structure.start <= structure.header || !records.some(record => record.line === structure.start)) {
+    throw new Error("Die erste Messzeile muss existieren und nach der Kopfzeile liegen.");
+  }
+  if (structure.unit !== null && (!unit || unit.line <= header.line || unit.line >= structure.start || unit.fields.length !== header.fields.length)) {
+    throw new Error("Die Einheitenzeile muss zwischen Kopf und Daten liegen und zu den Spalten passen.");
+  }
+  const metadata = parseMetadata(records.filter(record => record.line < header.line), delimiter);
+  const width = header.fields.length;
+  const body = records.filter(record => record.line >= structure.start);
+  const rows = body.filter(record => record.fields.length <= width && dataShape(record.fields) >= 0.25);
+  if (!rows.length) throw new Error("Ab der gewählten Zeile wurden keine Messwerte gefunden.");
+  structure.decimal ??= guessDecimal(rows);
+  const columns = header.fields.map((value, index) => getColumn(value, unit?.fields[index] ?? "", index, rows.slice(0, 120)));
+  const axes = columns.filter(column => column.time).map(column => makeTime(column, rows, structure.decimal))
+    .filter(axis => axis.values.some(value => value !== null));
+  const channels = [];
+  for (const column of columns) {
+    if (axes.some(axis => axis.index === column.index)) continue;
+    const values = rows.map(row => numberValue(row.fields[column.index], structure.decimal));
+    if (!values.some(value => value !== null)) continue;
+    const selected = mapping[column.index];
+    const { time, ambiguous } = selected === undefined ? automaticTime(column, axes, rows, values) :
+      { time: axes.find(axis => axis.index === selected), ambiguous: false };
+    const points = [];
+    let unmapped = 0;
+    for (let i = 0; i < rows.length; i++) {
+      if (values[i] === null) continue;
+      const x = time ? time.values[i] : rows[i].line;
+      if (x === null) { unmapped++; continue; }
+      points.push({ x, y: values[i], line: rows[i].line });
+    }
+    const kind = time?.kind ?? "index";
+    const stats = channelStats(points, kind);
+    channels.push({ ...column, points, kind, stats, ambiguous, unmapped, timeIndex: time?.index ?? null,
+      timeName: time?.name ?? "Dateizeile", colorIndex: channels.length });
+  }
+  return { structure, metadata, columns, axes, channels, rows, skipped: body.length - rows.length, records };
+}
+
+function baseKey(channel) {
+  return JSON.stringify([channel.kind, channel.quantity, channel.unit, channel.quantity === "Messwert" && !channel.unit ? channel.index : null]);
+}
+
+function comparable(a, b) {
+  const typicalA = Math.max(Math.abs(a.stats.low), Math.abs(a.stats.high));
+  const typicalB = Math.max(Math.abs(b.stats.low), Math.abs(b.stats.high));
+  const total = Math.max(a.stats.high, b.stats.high) - Math.min(a.stats.low, b.stats.low);
+  const span = Math.max(a.stats.high - a.stats.low, b.stats.high - b.stats.low);
+  if (Math.min(typicalA, typicalB) > 0 && Math.max(typicalA, typicalB) > 20 * Math.min(typicalA, typicalB)) return false;
+  return total <= Math.max(span * 6, Math.max(typicalA, typicalB) * 0.03, 1e-12);
+}
+
+function plotGroups(channels, manual = null) {
+  const groups = [];
+  for (const channel of channels) {
+    const key = baseKey(channel);
+    const desired = manual?.[channel.index] ?? 0;
+    const group = groups.find(candidate => candidate.key === key && (manual ? candidate.slot === desired :
+      candidate.channels.every(other => !channel.points.length || !other.points.length || comparable(channel, other))));
+    if (group) {
+      group.channels.push(channel);
+    } else {
+      const slot = manual ? desired : groups.filter(candidate => candidate.key === key).length;
+      groups.push({ key, slot, kind: channel.kind, quantity: channel.quantity, unit: channel.unit, channels: [channel] });
+    }
+  }
+  return groups;
+}
+
+const de = (value, digits = 3) => value.toFixed(digits).replace(".", ",");
+function examples() {
+  const csv = [
+    "# Aufzeichnung Prüfstand Nord",
+    "Versuch;Tankbefüllung · A-017",
+    "Datum;26.11.2026",
+    "Medium;Stickstoff (N₂)",
+    "Anfangsdruck;24,8 bar",
+    "Anfangstemperatur;21,4 °C",
+    "",
+    "t_temperatur;Tank A;Tank B;Kryo-Referenz;t_druck;Tankdruck",
+    "s;°C;°C;°C;s;bar",
+  ];
+  for (let i = 0; i <= 1800; i++) {
+    const t = i / 10;
+    const filling = Math.min(t, 132);
+    const heatA = 21.4 + 30 * (1 - Math.exp(-filling / 50)) + 0.9 * Math.sin(t / 8) + 0.29 * Math.sin(t * 1.7) - Math.max(0, t - 132) * 0.125;
+    const heatB = 20.6 + 22 * (1 - Math.exp(-filling / 59)) + 0.65 * Math.sin(t / 8 + 2) + 0.21 * Math.sin(t * 1.4) - Math.max(0, t - 132) * 0.107;
+    const cryo = -183.4 - 1.6 * Math.sin(t / 61) + 0.37 * Math.sin(t / 8) + 0.09 * Math.sin(t * 0.73);
+    const pressure = 24.8 + 123 * (1 - Math.pow(1 - Math.min(t / 142, 1), 1.4)) + (1 - Math.exp(-t / 8)) * (0.49 * Math.sin(t / 3.7) + 0.27 * Math.sin(t * 5)) - Math.max(0, t - 142) * 0.05;
+    const temperatures = i % 10 === 0 ? [de(t, 0), de(heatA, 2), t > 90 && t < 95 ? "" : de(heatB, 2), de(cryo, 2)] : ["", "", "", ""];
+    const pressures = t > 73.3 && t < 74.1 ? ["", ""] : [de(t, 1), de(pressure)];
+    csv.push([...temperatures, ...pressures].join(";"));
+  }
+  const tsv = [
+    "# Hydraulik-Prüfstand",
+    "Versuch\tPumpenkennlinie · H-04",
+    "Medium\tHydrauliköl ISO VG 46",
+    "Datum\t28.11.2026",
+    "",
+    "Volumenstrom [L/min]\tt_flow [ms]\tZeit Druck [s]\tDruck Einlass [kPa]\tDruck Auslass [bar]\tÖltemperatur [°C]",
+  ];
+  for (let i = 0; i <= 360; i++) {
+    const t = i / 4;
+    tsv.push([i % 4 === 0 ? (8 + t * 0.13 + 1.4 * Math.sin(t / 8)).toFixed(2) : "",
+      i % 4 === 0 ? i * 250 : "", t.toFixed(2), (98 + 14 * Math.sin(t / 9)).toFixed(3),
+      (2.1 + t * 0.075 + 0.17 * Math.cos(t * 0.8)).toFixed(3),
+      i % 8 === 0 ? (24 + t * 0.052).toFixed(2) : ""].join("\t"));
+  }
+  return [{ name: "Tankbefuellung_A-017.csv", title: "Tankbefüllung", label: "CSV", text: csv.join("\n") },
+    { name: "Pumpenkennlinie_H-04.tsv", title: "Pumpenkennlinie", label: "TSV", text: tsv.join("\n") }];
+}
+
+return { readRecords, numberValue, parseMeasurement, baseKey, plotGroups, examples };
+})();
+const chartModule = (() => {
+const palette = ["#67e5c3", "#b8a4ff", "#84b9ff", "#f2bb79", "#ee97b6", "#96d786", "#ebdf85", "#73d3e8"];
+const seriesColor = channel => palette[channel.colorIndex % palette.length];
+const nf = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 6 });
+const numberLabel = value => {
+  if (value === undefined || value === null || !Number.isFinite(value)) return "–";
+  const magnitude = Math.abs(value);
+  return (magnitude > 0 && magnitude < 0.00001) || magnitude >= 1e8 ? value.toExponential(2) : nf.format(value);
+};
+const lowerBound = (points, x) => {
+  let start = 0, end = points.length;
+  while (start < end) {
+    const mid = (start + end) >>> 1;
+    if (points[mid].x < x) start = mid + 1;
+    else end = mid;
+  }
+  return start;
+};
+
+function timeType(kind) {
+  return {
+    relative: { title: "Zeit [s]", badge: "t · s" },
+    date: { title: "Zeitstempel (UTC)", badge: "UTC" },
+    clock: { title: "Uhrzeit", badge: "Uhrzeit" },
+    index: { title: "Zeile in der Datei", badge: "Zeile" },
+  }[kind];
+}
+
+function timeLabel(kind, x, step, detail = false) {
+  if (kind === "index") return Math.round(x).toLocaleString("de-DE");
+  if (kind === "relative") return numberLabel(x) + (detail ? " s" : "");
+  const stamp = new Date(x * 1000);
+  if (!Number.isFinite(stamp.valueOf())) return numberLabel(x);
+  const iso = stamp.toISOString();
+  if (kind === "date" && detail) return iso.slice(0, 10).split("-").reverse().join(".") + " · " + iso.slice(11, 23) + " UTC";
+  if (kind === "date" && step >= 86400) return iso.slice(5, 10).split("-").reverse().join(".");
+  return step < 1 ? iso.slice(11, 23) : step < 60 ? iso.slice(11, 19) : iso.slice(11, 16);
+}
+
+function ticks(min, max, count, integer = false, clock = false) {
+  const rough = (max - min) / count;
+  const power = Math.pow(10, Math.floor(Math.log10(rough)));
+  const unit = rough / power;
+  let step = (unit < 1.6 ? 1 : unit < 3.3 ? 2 : unit < 7.1 ? 5 : 10) * power;
+  if (clock && rough >= 1) {
+    const options = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400, 172800, 604800];
+    step = options.find(value => value >= rough * 0.75) ?? step;
+  }
+  if (integer) step = Math.max(1, Math.round(step));
+  if (!Number.isFinite(step) || step <= 0) return { step: 1, values: [min] };
+  const values = [];
+  const first = Math.ceil((min - step * 1e-9) / step) * step;
+  for (let i = 0; i < 30 && first + i * step <= max + step * 1e-8; i++) {
+    values.push(Number((first + i * step).toPrecision(15)));
+  }
+  return { step, values };
+}
+
+function rangeByKind(channels) {
+  const ranges = {};
+  for (const channel of channels) {
+    for (const { x } of channel.points) {
+      const range = ranges[channel.kind] ??= [Infinity, -Infinity];
+      range[0] = Math.min(range[0], x);
+      range[1] = Math.max(range[1], x);
+    }
+  }
+  for (const range of Object.values(ranges)) {
+    if (range[0] === range[1]) { range[0] -= 1; range[1] += 1; }
+  }
+  return ranges;
+}
+
+function node(tag, className) {
+  const element = document.createElement(tag);
+  element.className = className;
+  return element;
+}
+
+function bucketPoints(segment, width, scale) {
+  if (segment.length <= width * 2) return segment;
+  const output = [];
+  let next = [];
+  let bucket;
+  const flush = () => {
+    if (!next.length) return;
+    let low = next[0], high = next[0];
+    for (const point of next) {
+      if (point.y < low.y) low = point;
+      if (point.y > high.y) high = point;
+    }
+    output.push(...new Set([next[0], low, high, next.at(-1)].sort((a, b) => a.x - b.x || a.line - b.line)));
+    next = [];
+  };
+  for (const point of segment) {
+    const nextBucket = Math.floor(scale(point.x));
+    if (bucket !== nextBucket) { flush(); bucket = nextBucket; }
+    next.push(point);
+  }
+  flush();
+  return output;
+}
+
+function traces(channel, min, max) {
+  const result = [];
+  let segment = [], previous = null;
+  function close() {
+    if (segment.length) result.push(segment);
+    segment = [];
+  }
+  for (const point of channel.points) {
+    if (point.break) { close(); previous = null; }
+    const inRange = point.x >= min && point.x <= max;
+    if (inRange) {
+      if (!segment.length && previous) segment.push(previous);
+      segment.push(point);
+    } else if (previous) {
+      if (segment.length) { segment.push(point); close(); }
+      else if (previous.x < min && point.x > max) result.push([previous, point]);
+    }
+    previous = point;
+  }
+  close();
+  return result;
+}
+
+function mountChart(surface, group, label, startingRange, isHidden, onZoom, onReset) {
+  const canvas = node("canvas", "");
+  canvas.tabIndex = 0;
+  canvas.setAttribute("aria-label", label + ". Messpunkte mit den Pfeiltasten erkunden. Plus und Minus zoomen.");
+  const cursor = node("div", "plot-cursor");
+  const selection = node("div", "plot-selection");
+  const tooltip = node("div", "plot-tooltip");
+  tooltip.setAttribute("aria-hidden", "true");
+  const announcement = node("span", "sr-only");
+  announcement.setAttribute("aria-live", "polite");
+  surface.append(canvas, cursor, selection, tooltip, announcement);
+  const ctx = canvas.getContext("2d");
+  const series = group.channels.map(channel => ({ channel,
+    sorted: channel.stats.backward ? [...channel.points].sort((a, b) => a.x - b.x) : channel.points,
+  }));
+  let range = startingRange;
+  let box = null, drag = null, keyboardX = null;
+  const active = () => series.filter(item => !isHidden(item.channel.index) && item.sorted.length);
+  function conceal() {
+    cursor.hidden = true;
+    selection.hidden = true;
+    tooltip.hidden = true;
+  }
+
+  function draw() {
+    const w = surface.clientWidth, h = surface.clientHeight;
+    if (!ctx || w < 100 || h < 60) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    conceal();
+    box = null;
+    const visible = active();
+    if (!visible.length || !range) {
+      ctx.font = "12px system-ui";
+      ctx.fillStyle = "#a4afc3";
+      ctx.textAlign = "center";
+      ctx.fillText(visible.length ? "Keine Daten im Zeitbereich" : "Keine sichtbaren Messpunkte", w / 2, h / 2);
+      return;
+    }
+    const [xmin, xmax] = range;
+    const channelTraces = visible.map(({ channel }) => ({ channel, segments: traces(channel, xmin, xmax) }));
+    let ymin = Infinity, ymax = -Infinity;
+    for (const { segments } of channelTraces) {
+      for (const segment of segments) {
+        for (const point of segment) {
+          if (point.x < xmin || point.x > xmax) continue;
+          ymin = Math.min(ymin, point.y);
+          ymax = Math.max(ymax, point.y);
+        }
+      }
+    }
+    if (!Number.isFinite(ymin)) {
+      for (const { channel } of visible) {
+        ymin = Math.min(ymin, channel.stats.min);
+        ymax = Math.max(ymax, channel.stats.max);
+      }
+    }
+    const padding = ymax === ymin ? Math.max(Math.abs(ymax) * 0.03, 0.001) : (ymax - ymin) * 0.13;
+    ymin -= padding;
+    ymax += padding;
+    const yTicks = ticks(ymin, ymax, h > 230 ? 6 : 5);
+    ctx.font = "11px ui-monospace, Consolas, monospace";
+    const left = Math.max(33, ...yTicks.values.map(value => ctx.measureText(numberLabel(value)).width + 10));
+    const right = w - (group.kind === "date" || group.kind === "clock" ? 25 : 13);
+    const top = 14, bottom = h - 41;
+    const nx = Math.max(2, Math.min(7, Math.floor((right - left) / (group.kind === "date" || group.kind === "clock" ? 91 : 67))));
+    const xTicks = ticks(xmin, xmax, nx, group.kind === "index", group.kind === "date" || group.kind === "clock");
+    const sx = value => left + (value - xmin) / (xmax - xmin) * (right - left);
+    const sy = value => bottom - (value - ymin) / (ymax - ymin) * (bottom - top);
+    const xAt = pixel => xmin + (pixel - left) / (right - left) * (xmax - xmin);
+    box = { w, top, left, right, bottom, sx, sy, xAt, xmin, xmax, step: xTicks.step };
+
+    const line = (x1, y1, x2, y2, color) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    };
+    ctx.fillStyle = "#94a6c1";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "right";
+    for (const y of yTicks.values) {
+      const py = Math.round(sy(y)) + 0.5;
+      line(left, py, right, py, "#28364c");
+      ctx.fillText(numberLabel(y), left - 8, py);
+    }
+    ctx.textAlign = "center";
+    for (const value of xTicks.values) {
+      const px = Math.round(sx(value)) + 0.5;
+      line(px, top, px, bottom, "#233046");
+      const text = timeLabel(group.kind, value, xTicks.step);
+      const half = ctx.measureText(text).width / 2;
+      ctx.fillText(text, Math.max(half + 1, Math.min(w - half - 1, px)), bottom + 13);
+    }
+    line(left + 0.5, top, left + 0.5, bottom + 0.5, "#3b4a60");
+    line(left, bottom + 0.5, right, bottom + 0.5, "#3b4a60");
+    ctx.fillStyle = "#8fa3c0";
+    ctx.font = "11px system-ui";
+    ctx.fillText(timeType(group.kind).title, (left + right) / 2, h - 7);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left - 2, top - 2, right - left + 4, bottom - top + 4);
+    ctx.clip();
+    for (const { channel, segments } of channelTraces) {
+      const color = seriesColor(channel);
+      ctx.lineWidth = 1.8;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      const pointCount = segments.reduce((sum, segment) => sum + segment.length, 0);
+      for (const segment of segments) {
+        const points = bucketPoints(segment, right - left, sx);
+        if (points.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(sx(points[0].x), sy(points[0].y));
+          for (const point of points.slice(1)) ctx.lineTo(sx(point.x), sy(point.y));
+          ctx.stroke();
+        }
+        if (pointCount <= 26 || points.length === 1) {
+          for (const point of points) {
+            ctx.beginPath();
+            ctx.arc(sx(point.x), sy(point.y), 2.4, 0, 2 * Math.PI);
+            ctx.fill();
+          }
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function inspect(x, keyboard = false) {
+    if (!box) return;
+    const { sx, w, top, bottom, left, right, step, xmin, xmax } = box;
+    const px = Math.min(right, Math.max(left, sx(x)));
+    cursor.hidden = false;
+    cursor.style.left = px + "px";
+    cursor.style.top = top + "px";
+    cursor.style.height = bottom - top + "px";
+    const items = active().map(({ channel, sorted }) => {
+      const i = lowerBound(sorted, x);
+      const candidates = [sorted[i - 1], sorted[i]].filter(point => point && point.x >= xmin && point.x <= xmax);
+      const nearest = candidates.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+      const distance = channel.stats.dt ? channel.stats.dt * 1.15 : (xmax - xmin) * 0.035;
+      return nearest && Math.abs(nearest.x - x) <= distance ? { channel, nearest } : null;
+    }).filter(Boolean);
+    const header = node("strong", "");
+    header.textContent = timeLabel(group.kind, x, Math.min(step, 0.5), true);
+    tooltip.replaceChildren(header);
+    for (const { channel, nearest } of items) {
+      const row = node("span", "tooltip-row");
+      row.textContent = channel.name + " · " + numberLabel(nearest.y) + (channel.unit ? " " + channel.unit : "")
+        + (nearest.x !== x ? " (" + timeLabel(group.kind, nearest.x, Math.min(step, 0.5), true) + ")" : "");
+      row.style.color = seriesColor(channel);
+      tooltip.append(row);
+    }
+    if (!items.length) {
+      const row = node("span", "tooltip-row");
+      row.textContent = "Kein Messpunkt in der Nähe";
+      tooltip.append(row);
+    }
+    tooltip.hidden = false;
+    tooltip.style.top = top + 5 + "px";
+    tooltip.style.left = Math.min(w - tooltip.offsetWidth - 2, px + 11) + "px";
+    if (keyboard) announcement.textContent = [...tooltip.children].map(child => child.textContent).join(". ");
+  }
+
+  const local = event => {
+    const b = canvas.getBoundingClientRect();
+    return { x: event.clientX - b.left, y: event.clientY - b.top };
+  };
+  const inPlot = ({ x, y }) => box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  const clampX = value => Math.min(box.right, Math.max(box.left, value));
+  canvas.addEventListener("pointerdown", event => {
+    const position = local(event);
+    if (!inPlot(position) || event.button !== 0) return;
+    drag = position.x;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!box) return;
+    const position = local(event);
+    if (drag === null) {
+      if (!inPlot(position)) { conceal(); return; }
+      inspect(box.xAt(position.x));
+      return;
+    }
+    if (Math.abs(position.x - drag) < 5) return;
+    cursor.hidden = true;
+    tooltip.hidden = true;
+    const x = clampX(position.x);
+    selection.hidden = false;
+    Object.assign(selection.style, { left: Math.min(drag, x) + "px", width: Math.abs(drag - x) + "px",
+      top: box.top + "px", height: box.bottom - box.top + "px" });
+  });
+  canvas.addEventListener("pointerup", event => {
+    if (!box || drag === null) return;
+    const value = clampX(local(event).x);
+    const from = drag;
+    drag = null;
+    selection.hidden = true;
+    if (Math.abs(value - from) >= 7) onZoom([box.xAt(Math.min(value, from)), box.xAt(Math.max(value, from))]);
+    else inspect(box.xAt(value));
+  });
+  canvas.addEventListener("pointercancel", () => { drag = null; conceal(); });
+  canvas.addEventListener("pointerleave", () => { if (drag === null) conceal(); });
+  canvas.addEventListener("dblclick", onReset);
+  canvas.addEventListener("blur", conceal);
+  canvas.addEventListener("keydown", event => {
+    if (event.key === "Escape") { keyboardX = null; conceal(); return; }
+    if (!box || !["+","-","ArrowLeft","ArrowRight","Home"].includes(event.key)) return;
+    event.preventDefault();
+    const { xmin, xmax } = box;
+    if (event.key === "Home") { onReset(); return; }
+    if (event.key === "-") { onReset(); return; }
+    if (event.key === "+") { onZoom([xmin + (xmax - xmin) * 0.2, xmax - (xmax - xmin) * 0.2]); return; }
+    const last = keyboardX ?? (event.key === "ArrowRight" ? xmin - 1 : xmax + 1);
+    const values = [];
+    for (const { sorted } of active()) {
+      const index = lowerBound(sorted, last);
+      let candidate = index;
+      if (event.key === "ArrowLeft") candidate--;
+      else while (sorted[candidate]?.x <= last) candidate++;
+      if (sorted[candidate] && sorted[candidate].x >= xmin && sorted[candidate].x <= xmax) values.push(sorted[candidate].x);
+    }
+    if (values.length) {
+      keyboardX = event.key === "ArrowLeft" ? Math.max(...values) : Math.min(...values);
+      inspect(keyboardX, true);
+    }
+  });
+  const observer = new ResizeObserver(draw);
+  observer.observe(surface);
+  draw();
+  return { setRange(next) { range = next; keyboardX = null; draw(); }, redraw: draw, stop() { observer.disconnect(); } };
+}
+
+return { palette, seriesColor, numberLabel, timeType, rangeByKind, mountChart };
+})();
+const { examples, parseMeasurement, plotGroups, baseKey } = dataModule;
+const { mountChart, rangeByKind, seriesColor, numberLabel, timeType } = chartModule;
+
+const $ = id => document.getElementById(id);
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+const icons = ["file", "check", "warning", "arrow-left", "arrow-right"];
+function icon(name) {
+  if (!icons.includes(name)) return null;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "#i-" + name);
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(use);
+  return svg;
+}
+function option(value, label) {
+  const node = element("option", label);
+  node.value = value;
+  return node;
+}
+function keyValues(entries, className) {
+  if (!entries.length) return element("p", "Keine Metadaten im Dateivorspann gefunden.", "quiet");
+  const list = element("dl", null, className);
+  for (const [key, value] of entries) {
+    const row = element("div", null, "key-row");
+    row.append(element("dt", key), element("dd", value));
+    list.append(row);
+  }
+  return list;
+}
+function message(parent, text, className = "quiet empty-state") {
+  parent.replaceChildren(element("div", text, className));
+}
+
+const sampleFiles = examples();
+const files = [];
+let current = null;
+let activeView = "plots";
+let previewMode = "table";
+let page = 0;
+let rawPage = 0;
+let ranges = {};
+let chartControllers = [];
+const rowCount = new Intl.NumberFormat("de-DE");
+const delimiterNames = { ";": "Semikolon (;)", "\t": "Tabulator (TSV)", ",": "Komma (,)" };
+const views = ["plots", "preview", "channels"];
+const maximumFileSize = 12 * 1024 * 1024;
+
+function buildDataset(file, sample = false) {
+  const dataset = { ...file, sample, options: {}, mapping: {}, manual: null, hidden: new Set(), data: null, error: null };
+  parseInitial(dataset);
+  return dataset;
+}
+function parseInitial(dataset) {
+  try {
+    dataset.data = parseMeasurement(dataset.text);
+    dataset.error = null;
+  } catch (error) {
+    dataset.error = error.message;
+    dataset.data = null;
+  }
+}
+function fileAlert(text) {
+  $("file-alert").hidden = !text;
+  $("file-alert").textContent = text;
+}
+function setDataset(dataset) {
+  current = dataset;
+  page = 0;
+  rawPage = 0;
+  previewMode = dataset.data ? "table" : "raw";
+  resetRange(false);
+  renderAll();
+}
+function loadExample(example) {
+  const found = files.find(file => file.sample && file.name === example.name);
+  if (found) setDataset(found);
+  else {
+    const dataset = buildDataset(example, true);
+    files.push(dataset);
+    setDataset(dataset);
+  }
+  $("examples").open = false;
+  fileAlert("");
+}
+
+function groupsOf(dataset) {
+  if (!dataset?.data) return [];
+  return plotGroups(dataset.data.channels, dataset.manual);
+}
+function resetRange(update = true) {
+  ranges = {};
+  if (update) updatePlotRanges();
+}
+function updatePlotRanges() {
+  const full = rangeByKind(current.data?.channels ?? []);
+  for (const entry of chartControllers) entry.controller.setRange(ranges[entry.kind] ?? full[entry.kind]);
+  setPlotToolbar();
+}
+function setPlotToolbar(count = groupsOf(current).length) {
+  const zoomed = Object.keys(ranges).length > 0;
+  $("reset-zoom").disabled = !zoomed;
+  $("edit-groups").disabled = !count;
+  $("chart-hint").hidden = !count;
+  $("plot-description").textContent = !count ? "Messkanäle mit numerischen Werten erscheinen hier." :
+    (current.manual ? "Manuell gruppiert" : "Automatisch nach Messgröße, Einheit und Wertebereich gruppiert") + (zoomed ? " · Zeitbereich vergrößert" : "");
+}
+function renderFile() {
+  const selector = $("dataset");
+  selector.replaceChildren(...files.map((file, index) => option(index, file.name)));
+  selector.value = String(files.indexOf(current));
+  const currentTag = current.label ?? current.name.split(".").at(-1).toUpperCase();
+  $("dataset-type").textContent = currentTag.slice(0, 6);
+  $("source-caption").textContent = current.sample ? "Synthetische Beispieldatei · Eigene Dateien hier ablegen" :
+    "Lokale Datei · " + rowCount.format(Math.max(1, Math.round(current.size / 1024))) + " KB";
+  const sourceStatus = $("source-status");
+  sourceStatus.classList.toggle("problem", Boolean(current.error));
+  sourceStatus.replaceChildren(icon(current.error ? "warning" : "check"),
+    document.createTextNode(current.error ? "Import prüfen" : "Lokal eingelesen"));
+}
+function renderMetrics(groups) {
+  $("count-rows").textContent = current.data ? rowCount.format(current.data.rows.length) : "–";
+  $("count-channels").textContent = current.data ? rowCount.format(current.data.channels.length) : "–";
+  $("count-axes").textContent = current.data ? rowCount.format(current.data.axes.length) : "–";
+  $("count-groups").textContent = current.data ? rowCount.format(groups.length) : "–";
+}
+function renderInspection() {
+  const data = current.data;
+  if (!data) {
+    message($("metadata"), "Metadaten erscheinen nach dem Import.", "quiet");
+    message($("structure"), current.error, "notice");
+    $("quality-panel").hidden = true;
+    $("edit-plan").textContent = "Importplan einstellen";
+    return;
+  }
+  $("edit-plan").textContent = "Importplan bearbeiten";
+  $("edit-plan").prepend(makeEditIcon());
+  $("metadata").replaceChildren(keyValues(data.metadata.map(item => [item.key, item.value])));
+  const s = data.structure;
+  let source = "Regelbasiert erkannt";
+  if (Object.keys(current.options).length) source = "Manuell geprüft";
+  $("structure").replaceChildren(keyValues([
+    ["Trennzeichen", delimiterNames[s.delimiter]], ["Dezimalzeichen", s.decimal === "," ? "Komma (,)" : "Punkt (.)"],
+    ["Spaltennamen", "Zeile " + s.header], ["Einheitenzeile", s.unit ? "Zeile " + s.unit : "–"],
+    ["Erste Messwerte", "Zeile " + s.start], ["Erkennung", source],
+  ], "structure-values"));
+  const notices = [];
+  if (data.skipped) notices.push(rowCount.format(data.skipped) + " Zeilen ohne passende Messwerte übersprungen.");
+  for (const channel of data.channels) {
+    const { stats } = channel;
+    const problems = [];
+    if (channel.ambiguous) problems.push("Zeitspalte mehrdeutig");
+    if (channel.unmapped) problems.push(rowCount.format(channel.unmapped) + " Werte ohne Zeit");
+    if (stats.gaps) problems.push(stats.gaps + (stats.gaps === 1 ? " mögliche Messlücke" : " mögliche Messlücken"));
+    if (stats.duplicates) problems.push(stats.duplicates + " doppelte Zeitstempel");
+    if (stats.backward) problems.push(stats.backward + " Zeitrücksprünge");
+    if (stats.irregular) problems.push("unregelmäßige Abstände");
+    if (problems.length) notices.push(channel.name + " · " + problems.join(", "));
+  }
+  $("quality-panel").hidden = !notices.length;
+  $("quality").replaceChildren(...notices.map(text => element("li", text)));
+}
+function makeEditIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "#i-edit");
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(use);
+  return svg;
+}
+function swatch(channel) {
+  const mark = element("span", null, "swatch");
+  mark.style.setProperty("--series", seriesColor(channel));
+  mark.setAttribute("aria-hidden", "true");
+  return mark;
+}
+
+function renderPlots(groups) {
+  chartControllers.forEach(chart => chart.controller.stop());
+  chartControllers = [];
+  setPlotToolbar(groups.length);
+  if (!groups.length) {
+    message($("charts"), current.error ? "Die Rohdatei bleibt in der Datenvorschau sichtbar. Prüfe den Importplan." :
+      "Die Messwerttabelle enthält keine darstellbaren Kanäle.", "panel empty-state");
+    return;
+  }
+  const all = rangeByKind(current.data.channels);
+  const grid = element("div", null, "charts-grid");
+  $("charts").replaceChildren(grid);
+  const counts = new Map();
+  for (const group of groups) {
+    const key = group.quantity + group.unit;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  groups.forEach((group, index) => {
+    const card = element("article", null, "panel chart" + (index === 0 ? " feature" : ""));
+    const head = element("div", null, "chart-header");
+    const left = element("div");
+    const duplicateQuantity = counts.get(group.quantity + group.unit) > 1;
+    const title = group.quantity + (group.unit ? " [" + group.unit + "]" : "") +
+      (duplicateQuantity && group.channels.length === 1 ? " · " + group.channels[0].name : "");
+    const frequencies = [...new Set(group.channels.map(channel => channel.stats.dt ? numberLabel(1 / channel.stats.dt) + " Hz" : null).filter(Boolean))];
+    const stats = group.channels.length + (group.channels.length === 1 ? " Kanal" : " Kanäle") + (frequencies.length ? " · " + frequencies.join(" / ") : "");
+    left.append(element("h3", title), element("p", stats));
+    const badge = element("span", timeType(group.kind).badge, "chart-badge");
+    head.append(left, badge);
+    const legend = element("div", null, "legend");
+    legend.setAttribute("aria-label", "Kurven ein- oder ausblenden");
+    const surface = element("div", null, "chart-surface");
+    card.append(head, legend, surface);
+    grid.append(card);
+    const controller = mountChart(surface, group, title, ranges[group.kind] ?? all[group.kind],
+      index => current.hidden.has(index), next => { ranges[group.kind] = next; updatePlotRanges(); }, () => resetRange());
+    chartControllers.push({ kind: group.kind, controller });
+    for (const channel of group.channels) {
+      const toggle = element("button");
+      toggle.type = "button";
+      toggle.setAttribute("aria-pressed", String(!current.hidden.has(channel.index)));
+      toggle.title = "Kurve ein- oder ausblenden";
+      toggle.append(swatch(channel), document.createTextNode(channel.name));
+      toggle.onclick = () => {
+        if (current.hidden.has(channel.index)) current.hidden.delete(channel.index);
+        else current.hidden.add(channel.index);
+        toggle.setAttribute("aria-pressed", String(!current.hidden.has(channel.index)));
+        controller.redraw();
+      };
+      legend.append(toggle);
+    }
+  });
+}
+function pagination(position, total, size, change, kind) {
+  const bar = element("div", null, "pagination");
+  const first = total ? position * size + 1 : 0;
+  const last = Math.min((position + 1) * size, total);
+  bar.append(element("span", rowCount.format(first) + "–" + rowCount.format(last) + " von " + rowCount.format(total) + " " + kind));
+  const controls = element("div", null, "pagination-controls");
+  for (const [delta, name, label] of [[-1, "arrow-left", "Vorherige Seite"], [1, "arrow-right", "Nächste Seite"]]) {
+    const button = element("button", null, "icon-button");
+    button.type = "button";
+    button.disabled = delta < 0 ? position === 0 : last >= total;
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.dataset.page = String(delta);
+    button.append(icon(name));
+    button.onclick = () => {
+      change(position + delta);
+      const next = $("preview-content").querySelector("button[data-page='" + delta + "']:not(:disabled)")
+        ?? $("preview-content").querySelector("button[data-page]:not(:disabled)");
+      next?.focus();
+    };
+    controls.append(button);
+  }
+  bar.append(controls);
+  return bar;
+}
+function renderPreview() {
+  $("preview-table").disabled = !current.data;
+  $("preview-table").setAttribute("aria-pressed", String(previewMode === "table"));
+  $("preview-raw").setAttribute("aria-pressed", String(previewMode === "raw"));
+  const target = $("preview-content");
+  const data = current.data;
+  if (previewMode === "raw") {
+    const lines = current.text.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/);
+    const size = 24;
+    const table = element("div", null, "raw-table");
+    lines.slice(rawPage * size, (rawPage + 1) * size).forEach((text, index) => {
+      const n = rawPage * size + index + 1;
+      const s = data?.structure;
+      let label = "";
+      if (s) label = n === s.header ? "Spaltennamen" : n === s.unit ? "Einheiten" : n === s.start ? "Messbeginn" :
+        n < s.header && text.trim() ? "Metadaten" : "";
+      const row = element("div", null, "raw-row");
+      row.append(element("span", n, "raw-line"), element("strong", label), element("code", text || " "));
+      table.append(row);
+    });
+    target.replaceChildren(table, pagination(rawPage, lines.length, size, value => {
+      rawPage = value; renderPreview();
+    }, "Dateizeilen"));
+    return;
+  }
+  if (!data) { message(target, "Prüfe den Importplan oder öffne die Rohdatei."); return; }
+  const size = 12;
+  const table = element("table");
+  table.setAttribute("aria-label", "Importierte Messwerte");
+  const thead = element("thead");
+  const head = element("tr");
+  head.append(element("th", "Dateizeile", "line"));
+  for (const column of data.columns) {
+    const cell = element("th", column.name);
+    if (column.unit) cell.append(element("small", column.unit));
+    head.append(cell);
+  }
+  thead.append(head);
+  const body = element("tbody");
+  for (const row of data.rows.slice(page * size, (page + 1) * size)) {
+    const tr = element("tr");
+    tr.append(element("td", row.line, "line"));
+    for (const column of data.columns) tr.append(element("td", row.fields[column.index] || "–", "number"));
+    body.append(tr);
+  }
+  table.append(thead, body);
+  const scroll = element("div", null, "scroll-table");
+  scroll.append(table);
+  target.replaceChildren(scroll, pagination(page, data.rows.length, size, value => {
+    page = value; renderPreview();
+  }, "Messzeilen"));
+}
+
+function renderChannels(groups) {
+  const data = current.data;
+  const target = $("channel-content");
+  const manual = current.manual;
+  $("groups-auto").setAttribute("aria-pressed", String(!manual));
+  $("groups-manual").setAttribute("aria-pressed", String(Boolean(manual)));
+  $("groups-manual").disabled = !data?.channels.length;
+  $("channel-description").textContent = manual ?
+    "Kanäle mit kompatiblen Einheiten können dieselbe Plot-Gruppe nutzen." : "Zeitspalten und Plot-Gruppen pro Kanal prüfen.";
+  if (!data?.channels.length) {
+    message(target, "Nach dem Import erscheinen hier die erkannten Messkanäle.");
+    return;
+  }
+  const table = element("table");
+  table.setAttribute("aria-label", "Messkanäle und Zeitzuordnung");
+  const thead = element("thead");
+  const head = element("tr");
+  for (const label of ["Kanal", "Messgröße", "Zeitspalte", "Abtastung", "Plot-Gruppe"]) head.append(element("th", label));
+  thead.append(head);
+  const body = element("tbody");
+  for (const channel of data.channels) {
+    const row = element("tr");
+    const name = element("td", null, "channel-name");
+    name.append(swatch(channel), document.createTextNode(channel.name));
+    const measure = element("td", channel.quantity);
+    measure.append(element("small", channel.unit || "Einheit unbekannt"));
+    const timeCell = element("td", null, channel.ambiguous ? "has-warning" : "");
+    const time = element("select");
+    time.id = "time-channel-" + channel.index;
+    time.setAttribute("aria-label", "Zeitspalte für " + channel.name);
+    time.append(option("auto", channel.ambiguous ? "Auto · mehrdeutig" :
+      current.mapping[channel.index] === undefined ? "Auto · " + channel.timeName : "Automatisch"), option("index", "Dateizeile"));
+    for (const axis of data.axes) time.append(option(axis.index, axis.name + (axis.unit ? " [" + axis.unit + "]" : "")));
+    const override = current.mapping[channel.index];
+    time.value = override === undefined ? "auto" : override === null ? "index" : String(override);
+    time.onchange = () => {
+      if (time.value === "auto") delete current.mapping[channel.index];
+      else current.mapping[channel.index] = time.value === "index" ? null : Number(time.value);
+      current.data = parseMeasurement(current.text, current.options, current.mapping);
+      resetRange(false);
+      renderAll();
+      $(time.id)?.focus();
+    };
+    timeCell.append(time);
+    if (channel.ambiguous) timeCell.append(element("small", "Diagramm nutzt Dateizeilen"));
+    const rate = element("td", channel.stats.dt ? numberLabel(1 / channel.stats.dt) + " Hz" : "–", "number");
+    rate.append(element("small", rowCount.format(channel.points.length) + " Punkte" + (channel.stats.irregular ? " · unregelmäßig" : "")));
+    const groupCell = element("td");
+    const assigned = groups.find(group => group.channels.includes(channel));
+    if (!manual) {
+      groupCell.textContent = "Plot " + (groups.indexOf(assigned) + 1);
+    } else {
+      const select = element("select");
+      select.id = "group-channel-" + channel.index;
+      select.setAttribute("aria-label", "Plot-Gruppe für " + channel.name);
+      const compatible = groups.filter(group => group.key === baseKey(channel));
+      for (const group of compatible) {
+        select.append(option(group.slot, "Plot " + (groups.indexOf(group) + 1) + " · " + group.channels.length + (group.channels.length === 1 ? " Kanal" : " Kanäle")));
+      }
+      select.append(option("new", "Eigener Plot"));
+      select.value = String(assigned.slot);
+      select.onchange = () => {
+        manual[channel.index] = select.value === "new" ? Math.max(0, ...Object.values(manual)) + 1 : Number(select.value);
+        renderAll();
+        $(select.id)?.focus();
+      };
+      groupCell.append(select);
+    }
+    row.append(name, measure, timeCell, rate, groupCell);
+    body.append(row);
+  }
+  table.append(thead, body);
+  const scroll = element("div", null, "scroll-table");
+  scroll.append(table);
+  target.replaceChildren(scroll);
+}
+
+function renderAll() {
+  const groups = groupsOf(current);
+  renderFile();
+  renderMetrics(groups);
+  renderInspection();
+  renderPlots(groups);
+  renderPreview();
+  renderChannels(groups);
+}
+function activateTab(view, focus = false) {
+  activeView = view;
+  for (const id of views) {
+    const selected = activeView === id;
+    const tab = $("tab-" + id);
+    tab.classList.toggle("active", selected);
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $("view-" + id).hidden = !selected;
+  }
+  if (activeView === "plots") for (const chart of chartControllers) chart.controller.redraw();
+  if (focus) $("tab-" + activeView).focus();
+}
+for (const view of views) {
+  const tab = $("tab-" + view);
+  tab.onclick = () => activateTab(view);
+  tab.onkeydown = event => {
+    const index = views.indexOf(view);
+    const next = event.key === "ArrowRight" ? (index + 1) % views.length : event.key === "ArrowLeft" ? (index + views.length - 1) % views.length :
+      event.key === "Home" ? 0 : event.key === "End" ? views.length - 1 : null;
+    if (next !== null) { event.preventDefault(); activateTab(views[next], true); }
+  };
+}
+$("edit-groups").onclick = () => activateTab("channels", true);
+$("reset-zoom").onclick = () => resetRange();
+$("preview-table").onclick = () => { previewMode = "table"; renderPreview(); };
+$("preview-raw").onclick = () => { previewMode = "raw"; renderPreview(); };
+$("groups-auto").onclick = () => { if (current.manual) { current.manual = null; renderAll(); } };
+$("groups-manual").onclick = () => {
+  if (current.manual) return;
+  const groups = groupsOf(current);
+  current.manual = Object.fromEntries(groups.flatMap(group => group.channels.map(channel => [channel.index, group.slot])));
+  renderAll();
+};
+
+const planDialog = $("plan-dialog");
+function showPlanError(text) {
+  $("plan-error").hidden = !text;
+  $("plan-error").textContent = text;
+}
+$("edit-plan").onclick = () => {
+  const fallback = current.name.toLowerCase().endsWith(".tsv") ? "\t" : ";";
+  const s = current.data?.structure ?? { delimiter: fallback, decimal: ".", header: 1, unit: null, start: 2 };
+  $("plan-delimiter").value = s.delimiter === "\t" ? "tab" : s.delimiter;
+  $("plan-decimal").value = s.decimal;
+  $("plan-header").value = s.header;
+  $("plan-unit").value = s.unit ?? "";
+  $("plan-start").value = s.start;
+  showPlanError("");
+  planDialog.showModal();
+};
+$("close-plan").onclick = () => planDialog.close();
+$("reset-plan").onclick = () => {
+  try {
+    current.data = parseMeasurement(current.text);
+    current.options = {};
+    current.mapping = {};
+    current.manual = null;
+    current.hidden.clear();
+    current.error = null;
+    setDataset(current);
+    planDialog.close();
+  } catch (error) {
+    showPlanError(error.message);
+  }
+};
+$("plan-form").onsubmit = event => {
+  event.preventDefault();
+  const input = new FormData(event.target);
+  const next = { delimiter: input.get("delimiter") === "tab" ? "\t" : input.get("delimiter"),
+    decimal: input.get("decimal"), header: Number(input.get("header")),
+    unit: input.get("unit") ? Number(input.get("unit")) : null, start: Number(input.get("start")) };
+  const previous = current.data?.structure;
+  const keepMapping = previous?.header === next.header && previous?.delimiter === next.delimiter;
+  try {
+    const mapping = keepMapping ? current.mapping : {};
+    const parsed = parseMeasurement(current.text, next, mapping);
+    current.data = parsed;
+    current.mapping = mapping;
+    current.options = next;
+    current.error = null;
+    if (!keepMapping) { current.manual = null; current.hidden.clear(); }
+    setDataset(current);
+    planDialog.close();
+  } catch (error) {
+    showPlanError(error.message);
+  }
+};
+
+async function decode(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { return new TextDecoder("windows-1252").decode(bytes); }
+}
+async function importFiles(list) {
+  const errors = [];
+  let first = null;
+  if (!list.length) return;
+  $("open-files").disabled = true;
+  try {
+    for (const file of list) {
+      if (!/\.(csv|tsv|txt)$/i.test(file.name) && !/^(?:text\/(?:plain|csv|tab-separated-values))$/.test(file.type)) {
+        errors.push(file.name + " · Bitte eine CSV- oder TSV-Datei verwenden."); continue;
+      }
+      if (file.size > maximumFileSize) {
+        errors.push(file.name + " · Die Datei überschreitet 12 MB."); continue;
+      }
+      try {
+        const dataset = buildDataset({ name: file.name, size: file.size, text: await decode(file) });
+        files.push(dataset);
+        first ??= dataset;
+      } catch {
+        errors.push(file.name + " · Datei konnte nicht gelesen werden.");
+      }
+    }
+    if (first) {
+      setDataset(first);
+      activateTab(first.data?.channels.length ? "plots" : "preview");
+    }
+  } finally {
+    $("open-files").disabled = false;
+    fileAlert(errors.join(" "));
+  }
+}
+$("open-files").onclick = () => $("files").click();
+$("files").onchange = event => {
+  const list = [...event.target.files];
+  event.target.value = "";
+  void importFiles(list);
+};
+$("dataset").onchange = event => {
+  setDataset(files[Number(event.target.value)]);
+  if (!current.data) activateTab("preview");
+  fileAlert("");
+};
+for (const [index, sample] of sampleFiles.entries()) {
+  const button = element("button", null, "example-entry");
+  button.type = "button";
+  const tag = element("span", sample.label, "file-tag");
+  const description = element("span");
+  description.append(element("strong", sample.title), element("small", index === 0 ?
+    "Metadaten, Einheitenzeile und zwei Messraten" : "Einheiten im Kopf und offene Zeitzuordnung"));
+  button.append(tag, description);
+  button.onclick = () => { loadExample(sample); activateTab("plots"); };
+  $("example-menu").append(button);
+}
+document.addEventListener("click", event => {
+  if (!$("examples").contains(event.target)) $("examples").open = false;
+});
+let dragDepth = 0;
+document.addEventListener("dragenter", event => {
+  if (!event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  dragDepth++;
+  $("drag-overlay").hidden = false;
+});
+document.addEventListener("dragover", event => {
+  if (!event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+});
+document.addEventListener("dragleave", () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) $("drag-overlay").hidden = true;
+});
+document.addEventListener("drop", event => {
+  if (!event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  dragDepth = 0;
+  $("drag-overlay").hidden = true;
+  if (!$("open-files").disabled) void importFiles([...event.dataTransfer.files]);
+});
+loadExample(sampleFiles[0]);
+
+})();
+</script>
+</body>
+</html>

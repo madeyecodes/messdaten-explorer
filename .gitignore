@@ -1,0 +1,30 @@
+# Lokale Python-Umgebung und generierte Dateien
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Lokale Editor- und Betriebssystemdateien
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Messdaten, Auswertungen und ältere Versuche bleiben lokal
+/data/*
+!/data/220104-140954_Converted.csv
+/archiv/
+/Arbeitsplan_KI_Kursprojekt.md
+/ausgabe/*
+!/ausgabe/220104-140954_Converted.html
+!/ausgabe/mein_plan.json
+/beispiele/
+
+# Die mitgelieferten Beispieldaten können projektspezifische Angaben enthalten
+/Messdaten-Explorer/Beispieldaten/
+
+# Für den schlanken Ablauf wird nur die fertige HTML-Vorlage benötigt
+/Messdaten-Explorer/quellcode/
+/Messdaten-Explorer/Offline-HTML-erstellen.py
+/Messdaten-Explorer/START-HIER.txt
